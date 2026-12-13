@@ -1,7 +1,6 @@
-from typing import Literal
 from fastapi import APIRouter, HTTPException
 
-from schemas import TaskCreate, TaskResponse, Status
+from schemas import Status, TaskCreate, TaskResponse, TaskUpdate
 
 router = APIRouter(prefix="/tasks")
 
@@ -9,7 +8,7 @@ tasks_db: dict[int, TaskResponse] = {}
 next_id: int = 0
 
 
-@router.post("/", response_model=TaskResponse)
+@router.post("", response_model=TaskResponse)
 def create_task(payload: TaskCreate):
     global next_id
     task = TaskResponse(id=next_id, **payload.model_dump())
@@ -18,7 +17,7 @@ def create_task(payload: TaskCreate):
     return task
 
 
-@router.get("/")
+@router.get("")
 def get_all_tasks():
     return list(tasks_db.values())
 
@@ -31,7 +30,7 @@ def get_task_by_id(task_id: int):
 
 
 @router.put("/{task_id}")
-def update_task(task_id: int, payload: TaskCreate):
+def update_task(task_id: int, payload: TaskUpdate):
     if task_id not in tasks_db:
         raise HTTPException(status_code=404)
     task = TaskResponse(id=task_id, **payload.model_dump())
