@@ -1,24 +1,20 @@
 from fastapi import APIRouter
 
+from schemas import TaskCreate, TaskResponse
+
 router = APIRouter(prefix="/tasks")
 
-tasks_db: list[dict] = []
+tasks_db: dict[int, TaskResponse] = {}
+next_id: int = 0
 
 
-@router.post("/")
-def create_task(
-    title: str, description: str, status: str, priority: str, is_completed: bool
-):
-    new_task = {
-        "id": len(tasks_db) + 1,
-        "title": title,
-        "description": description,
-        "status": status,
-        "priority": priority,
-        "is_completed": is_completed,
-    }
-    tasks_db.append(new_task)
-    return new_task
+@router.post("/", response_model=TaskResponse)
+def create_task(payload: TaskCreate):
+    global next_id
+    task = TaskResponse(id=next_id, **payload.model_dump())
+    tasks_db[next_id] = task
+    next_id += 1
+    return task
 
 
 @router.get("/")
